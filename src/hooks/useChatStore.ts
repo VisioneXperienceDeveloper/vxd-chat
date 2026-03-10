@@ -9,9 +9,13 @@ function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
 }
 
+function getEmptyState(): ChatState {
+  return { chats: [], groups: [], activeChatId: null, activeGroupId: null, selectedModel: 'gemini' };
+}
+
 function loadState(): ChatState {
   if (typeof window === 'undefined') {
-    return { chats: [], groups: [], activeChatId: null, activeGroupId: null, selectedModel: 'gemini' };
+    return getEmptyState();
   }
   try {
     const saved = localStorage.getItem('advanced-ai-chat-state');
@@ -19,7 +23,7 @@ function loadState(): ChatState {
       return JSON.parse(saved);
     }
   } catch {}
-  return { chats: [], groups: [], activeChatId: null, activeGroupId: null, selectedModel: 'gemini' };
+  return getEmptyState();
 }
 
 function saveState(state: ChatState) {
@@ -40,13 +44,22 @@ function saveState(state: ChatState) {
 }
 
 export function useChatStore() {
-  const [state, setState] = useState<ChatState>(loadState);
+  const [state, setState] = useState<ChatState>(getEmptyState);
+  const [isHydrated, setIsHydrated] = useState(false);
   const stateRef = useRef(state);
 
   useEffect(() => {
-    stateRef.current = state;
-    saveState(state);
-  }, [state]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(loadState());
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (isHydrated) {
+      stateRef.current = state;
+      saveState(state);
+    }
+  }, [state, isHydrated]);
 
   // Groups
   const createGroup = useCallback((name: string, color?: string) => {
