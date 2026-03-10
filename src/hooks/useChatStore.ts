@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Chat, ChatGroup, ChatState, Message, AIModel, InlineAnswer } from '@/types/types';
+import { Chat, ChatGroup, ChatState, Message, AIModel, InlineAnswer, PromptTemplate } from '@/types/types';
 
 const GROUP_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
 
@@ -10,7 +10,20 @@ function generateId(): string {
 }
 
 function getEmptyState(): ChatState {
-  return { chats: [], groups: [], activeChatId: null, activeGroupId: null, selectedModel: 'gemini' };
+  return { 
+    chats: [], 
+    groups: [], 
+    activeChatId: null, 
+    activeGroupId: null, 
+    selectedModel: 'gemini',
+    templates: [
+      {
+        id: 'default-tcrei',
+        title: 'TCREI Template',
+        content: '[Task]\n\n[Context]\n\n[Reference]\n\n[Output]\n\n[Evaluate]',
+      }
+    ]
+  };
 }
 
 function loadState(): ChatState {
@@ -20,7 +33,8 @@ function loadState(): ChatState {
   try {
     const saved = localStorage.getItem('advanced-ai-chat-state');
     if (saved) {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      return { ...getEmptyState(), ...parsed, templates: parsed.templates || getEmptyState().templates };
     }
   } catch {}
   return getEmptyState();
@@ -285,6 +299,28 @@ export function useChatStore() {
       .slice(-20);
   }, []);
 
+  // Templates
+  const addTemplate = useCallback((title: string, content: string) => {
+    setState(prev => ({
+      ...prev,
+      templates: [...prev.templates, { id: generateId(), title, content }]
+    }));
+  }, []);
+
+  const updateTemplate = useCallback((id: string, updates: Partial<PromptTemplate>) => {
+    setState(prev => ({
+      ...prev,
+      templates: prev.templates.map(t => t.id === id ? { ...t, ...updates } : t)
+    }));
+  }, []);
+
+  const deleteTemplate = useCallback((id: string) => {
+    setState(prev => ({
+      ...prev,
+      templates: prev.templates.filter(t => t.id !== id)
+    }));
+  }, []);
+
   const activeChat = state.chats.find(c => c.id === state.activeChatId) || null;
   const activeGroup = state.groups.find(g => g.id === state.activeGroupId) || null;
   const filteredChats = state.activeGroupId
@@ -311,5 +347,8 @@ export function useChatStore() {
     deleteInlineAnswer,
     setSelectedModel,
     getGroupContext,
+    addTemplate,
+    updateTemplate,
+    deleteTemplate,
   };
 }

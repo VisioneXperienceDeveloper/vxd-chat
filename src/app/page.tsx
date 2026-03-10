@@ -3,23 +3,26 @@
 import { useState, useCallback, useRef } from 'react';
 import Sidebar from '@/components/Sidebar';
 import ChatArea from '@/components/ChatArea';
+import SettingsModal from '@/components/SettingsModal';
 import { useChatStore } from '@/hooks/useChatStore';
 import { MediaAttachment, InlineAnswer } from '@/types/types';
 
 export default function Home() {
   const {
-    state, activeChat, activeGroup, filteredChats,
+    state, activeChat, activeGroup,
     createGroup, renameGroup, deleteGroup,
     createChat, renameChat, deleteChat,
     setActiveChat, setActiveGroup,
     addMessage, updateMessage,
     addInlineAnswer, toggleInlineAnswer, deleteInlineAnswer,
     setSelectedModel, getGroupContext,
+    addTemplate, updateTemplate, deleteTemplate,
   } = useChatStore();
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const handleSendMessage = useCallback(async (content: string, media: MediaAttachment[]) => {
@@ -172,6 +175,7 @@ export default function Home() {
         onSelectGroup={setActiveGroup}
         onDeleteChat={deleteChat}
         onRenameChat={renameChat}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       <ChatArea
@@ -189,7 +193,18 @@ export default function Home() {
         onNewChat={handleNewChat}
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         onSuggestionClick={handleSuggestionClick}
+        templates={state.templates}
       />
+
+      {isSettingsOpen && (
+        <SettingsModal 
+          onClose={() => setIsSettingsOpen(false)} 
+          templates={state.templates}
+          addTemplate={addTemplate}
+          updateTemplate={updateTemplate}
+          deleteTemplate={deleteTemplate}
+        />
+      )}
     </div>
   );
 }

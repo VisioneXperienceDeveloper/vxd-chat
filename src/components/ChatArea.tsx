@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronDown, Sparkles, Code, Lightbulb, BookOpen, Menu } from 'lucide-react';
-import { Chat, ChatGroup, Message, MediaAttachment, AIModel, InlineAnswer } from '@/types/types';
+import { Chat, ChatGroup, Message, MediaAttachment, AIModel, InlineAnswer, PromptTemplate } from '@/types/types';
 import ChatInput from './ChatInput';
 import MessageBubble from './MessageBubble';
 
@@ -21,6 +21,7 @@ interface ChatAreaProps {
   onNewChat: () => void;
   onToggleSidebar: () => void;
   onSuggestionClick: (text: string) => void;
+  templates: PromptTemplate[];
 }
 
 const SUGGESTIONS = [
@@ -34,7 +35,7 @@ export default function ChatArea({
   chat, group, selectedModel, onSelectModel,
   onSendMessage, onAddInlineAnswer, onToggleInlineAnswer, onDeleteInlineAnswer,
   isStreaming, streamingMessageId, onStopStreaming,
-  onNewChat, onToggleSidebar, onSuggestionClick,
+  onNewChat, onToggleSidebar, onSuggestionClick, templates,
 }: ChatAreaProps) {
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -174,6 +175,7 @@ export default function ChatArea({
         onStop={onStopStreaming}
         isStreaming={isStreaming}
         disabled={false}
+        templates={templates}
       />
     </div>
   );

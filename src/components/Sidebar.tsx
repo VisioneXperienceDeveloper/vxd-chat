@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MessageSquarePlus, Plus, Folder, Trash2, ChevronDown, ChevronRight, Pencil, Check, X } from 'lucide-react';
+import { MessageSquarePlus, Plus, Folder, Trash2, ChevronDown, ChevronRight, Pencil, Check, X, Settings } from 'lucide-react';
 import { Chat, ChatGroup } from '@/types/types';
 
 interface SidebarProps {
@@ -17,6 +17,7 @@ interface SidebarProps {
   onSelectGroup: (groupId: string | null) => void;
   onDeleteChat: (chatId: string) => void;
   onRenameChat: (chatId: string, title: string) => void;
+  onOpenSettings?: () => void;
 }
 
 const GROUP_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444'];
@@ -24,7 +25,7 @@ const GROUP_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#0
 export default function Sidebar({
   groups, allChats, activeGroupId, activeChatId,
   onCreateChat, onCreateGroup, onRenameGroup, onDeleteGroup,
-  onSelectChat, onSelectGroup, onDeleteChat, onRenameChat,
+  onSelectChat, onSelectGroup, onDeleteChat, onRenameChat, onOpenSettings
 }: SidebarProps) {
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -246,11 +247,17 @@ export default function Sidebar({
         {!activeGroupId && (
           <div className="sidebar-chats">
             <div className="sidebar-section-title">Recent Chats</div>
-            {[...allChats]
-              .sort((a, b) => b.updatedAt - a.updatedAt)
-              .map(chat => renderChatItem(chat, true))}
           </div>
         )}
+        
+        <div style={{ flex: 1 }} />
+        
+        <div className="sidebar-footer">
+          <button className="sidebar-settings-btn" onClick={onOpenSettings}>
+            <Settings size={18} />
+            Settings
+          </button>
+        </div>
       </aside>
 
       {/* New Group Modal */}

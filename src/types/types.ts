@@ -46,10 +46,17 @@ export interface ChatGroup {
 
 export type AIModel = 'gemini' | 'ollama';
 
+export interface PromptTemplate {
+  id: string;
+  title: string;
+  content: string;
+}
+
 export interface ChatState {
   chats: Chat[];
   groups: ChatGroup[];
   activeChatId: string | null;
   activeGroupId: string | null;
   selectedModel: AIModel;
+  templates: PromptTemplate[];
 }

@@ -1,23 +1,25 @@
 'use client';
 
 import React, { useState, useRef, useCallback } from 'react';
-import { Send, Paperclip, Image, FileText, Square, X, Film } from 'lucide-react';
-import { MediaAttachment } from '@/types/types';
+import { Send, Image as ImageIcon, FileText, Square, X, Film, LayoutTemplate, Plus } from 'lucide-react';
+import { MediaAttachment, PromptTemplate } from '@/types/types';
 
 interface ChatInputProps {
   onSend: (content: string, media: MediaAttachment[]) => void;
   onStop: () => void;
   isStreaming: boolean;
   disabled: boolean;
+  templates: PromptTemplate[];
 }
 
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
 }
 
-export default function ChatInput({ onSend, onStop, isStreaming, disabled }: ChatInputProps) {
+export default function ChatInput({ onSend, onStop, isStreaming, disabled, templates }: ChatInputProps) {
   const [content, setContent] = useState('');
   const [media, setMedia] = useState<MediaAttachment[]>([]);
+  const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,6 +46,21 @@ export default function ChatInput({ onSend, onStop, isStreaming, disabled }: Cha
     const ta = e.target;
     ta.style.height = 'auto';
     ta.style.height = Math.min(ta.scrollHeight, 200) + 'px';
+  };
+
+  const handleSelectTemplate = (template: PromptTemplate) => {
+    const newContent = content.trim() ? content + '\n\n' + template.content : template.content;
+    setContent(newContent);
+    setIsTemplatePickerOpen(false);
+    
+    // Focus and auto-resize
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.style.height = 'auto';
+        textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px';
+      }
+    }, 0);
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,7 +103,7 @@ export default function ChatInput({ onSend, onStop, isStreaming, disabled }: Cha
 
   const getFileIcon = (type: string) => {
     switch (type) {
-      case 'image': return <Image size={14} />;
+      case 'image': return <ImageIcon size={14} />;
       case 'video': return <Film size={14} />;
       case 'pdf': return <FileText size={14} />;
       default: return <FileText size={14} />;
@@ -117,15 +134,62 @@ export default function ChatInput({ onSend, onStop, isStreaming, disabled }: Cha
           </div>
         )}
 
-        <div className="chat-input-row">
-          <div className="chat-input-actions">
+        <div className="chat-input-content">
+          <textarea
+            ref={textareaRef}
+            className="chat-textarea"
+            placeholder="Ask anything..."
+            value={content}
+            onChange={handleTextareaChange}
+            onKeyDown={handleKeyDown}
+            rows={1}
+          />
+        </div>
+
+        <div className="chat-input-bottom-row">
+          <div className="chat-input-actions-left">
             <button
               className="input-action-btn"
               onClick={() => fileInputRef.current?.click()}
               title="Attach file"
             >
-              <Paperclip size={20} />
+              <Plus size={20} />
             </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                className="input-action-btn tools-btn"
+                onClick={() => setIsTemplatePickerOpen(!isTemplatePickerOpen)}
+                title="Insert Template"
+              >
+                <LayoutTemplate size={18} />
+                <span>Tools</span>
+              </button>
+              
+              {isTemplatePickerOpen && (
+                <>
+                  <div className="template-picker-popover" onClick={e => e.stopPropagation()}>
+                    {templates.length === 0 ? (
+                      <div style={{ padding: '8px 12px', fontSize: 13, color: 'var(--text-tertiary)' }}>
+                        No templates found.<br/>Add one in Settings.
+                      </div>
+                    ) : (
+                      templates.map(t => (
+                        <button 
+                          key={t.id} 
+                          className="template-picker-item"
+                          onClick={() => handleSelectTemplate(t)}
+                        >
+                          <span className="template-picker-title">{t.title}</span>
+                          <span className="template-picker-preview">
+                            {t.content.slice(0, 40) + (t.content.length > 40 ? '...' : '')}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -136,30 +200,23 @@ export default function ChatInput({ onSend, onStop, isStreaming, disabled }: Cha
             />
           </div>
 
-          <textarea
-            ref={textareaRef}
-            className="chat-textarea"
-            placeholder="Message Advanced AI Chat..."
-            value={content}
-            onChange={handleTextareaChange}
-            onKeyDown={handleKeyDown}
-            rows={1}
-          />
-
-          {isStreaming ? (
-            <button className="send-btn stop-btn" onClick={onStop} title="Stop generating">
-              <Square size={16} fill="white" />
-            </button>
-          ) : (
-            <button
-              className="send-btn"
-              onClick={handleSubmit}
-              disabled={!content.trim() && media.length === 0}
-              title="Send message"
-            >
-              <Send size={16} />
-            </button>
-          )}
+          <div className="chat-input-actions-right">
+            <span className="model-indicator">Pro <span>v</span></span>
+            {isStreaming ? (
+              <button className="send-btn stop-btn" onClick={onStop} title="Stop generating">
+                <Square size={16} fill="white" />
+              </button>
+            ) : (
+              <button
+                className="send-btn"
+                onClick={handleSubmit}
+                disabled={!content.trim() && media.length === 0}
+                title="Send message"
+              >
+                <Send size={18} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
