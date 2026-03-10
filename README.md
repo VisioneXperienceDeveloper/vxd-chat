@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Advanced AI Chat App
+
+A modern, highly interactive web application for conversational AI built with Next.js and React. It features a UI similar to Google Gemini, supporting multiple AI models and advanced chat functionalities for a fully featured AI experience.
+
+## Features
+
+- **Gemini-like UI**: A familiar, clean, and responsive user interface for seamless chatting.
+- **Multi-Model Support**: Chat with Google's Gemini models (via `@google/generative-ai`) and open-source models (via Ollama).
+- **Media Attachments**: Support for uploading and analyzing images alongside text prompts for multimodal interactions.
+- **Inline Q&A Side Agent**: Highlight text within the chat to trigger a side agent for quick definitions, explanations, or questions on specific details.
+- **Chat Groups**: Organize conversations into distinct groups, maintaining isolated context for each group.
+- **Template**: Support for prewrited template for quick chat.
+
+## Tech Stack
+
+- **Framework**: [Next.js](https://nextjs.org/) (App Router)
+- **Library**: [React 19](https://react.dev/)
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide Icons (`lucide-react`)
+- **AI SDK**: Google Generative AI (`@google/generative-ai`)
+- **Markdown Processing**: `react-markdown`, `remark-gfm`, `rehype-raw`, `rehype-highlight`
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js (v18 or higher recommended)
+- A Google API key (from Google AI Studio)
+- _(Optional)_ [Ollama](https://ollama.com/) installed locally for open-source model support
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd advanced-ai-chat
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+   *or*
+   ```bash
+   yarn install
+   ```
 
-## Learn More
+3. **Configure Environment Variables:**
+   Create a `.env.local` file in the root directory and add your Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_api_key_here
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Usage Guide
 
-## Deploy on Vercel
+- **Select a Model**: Use the header model selector to switch between various Gemini models and any local Ollama models.
+- **Attach Media**: Click the attachment icon to upload images for multimodal analysis (supported by `gemini-1.5-pro` or similar visual models).
+- **Side Agent**: Select any text in a model's response to ask a quick follow-up question in the side panel—great for diving deeper into a topic without cluttering the main conversation!
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the MIT License.
